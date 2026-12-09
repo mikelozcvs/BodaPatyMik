@@ -8,7 +8,7 @@ Deno.serve(async (req) => {
     const body = await req.json();
     const token = typeof body.token === "string" ? body.token : "";
     if (!/^[a-f0-9-]{32,80}$/i.test(token)) return json({error:"Enlace inválido"},400);
-    const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+    const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("MIKE_SERVICE_ROLE_KEY")!);
     const {data:guest,error} = await db.from("guests").select("id,name,max_people,rsvp_status,attendee_count,companion_names,notes").eq("token",token).maybeSingle();
     if(error || !guest) return json({error:"Invitación no encontrada"},404);
     if(body.action==="get") return json({guest});
