@@ -57,7 +57,7 @@ function Invite({token}) {
   if(status==="loading")return <p className="center">Cargando tu invitación…</p>;
   if(status==="setup")return <SetupNotice/>;
   if(status==="invalid")return <div className="notice"><h2>Invitación no encontrada</h2><p>Verifica que el enlace sea correcto o comunícate con los novios.</p></div>;
-  return <section className="rsvp card" id="confirmar"><div className="eyebrow">INVITACIÓN PERSONAL</div><h2>¡Hola, {guest.name}!</h2><p>Nos encantaría compartir contigo este día tan especial. Estás cordialmente invitado(a) a nuestra boda.</p><p className="small">Tu invitación contempla hasta <b>{guest.max_people}</b> {guest.max_people===1?"persona":"personas"}.</p>
+  return <section className="rsvp card" id="confirmar"><Sunflower size={170} className="blur-decor bd-rsvp-sf"/><div className="eyebrow">INVITACIÓN PERSONAL</div><h2>¡Hola, {guest.name}!</h2><p>Nos encantaría compartir contigo este día tan especial. Estás cordialmente invitado(a) a nuestra boda.</p><p className="small">Tu invitación contempla hasta <b>{guest.max_people}</b> {guest.max_people===1?"persona":"personas"}.</p>
     <form onSubmit={submit}>
       <label>¿Nos acompañarás?</label><div className="choice"><button type="button" className={attending==="yes"?"selected":""} onClick={()=>setAttending("yes")}><CheckCircle2/> Sí, asistiré</button><button type="button" className={attending==="no"?"selected":""} onClick={()=>setAttending("no")}><XCircle/> No podré asistir</button></div>
       {attending==="yes"&&<><label htmlFor="count">Número total de asistentes (incluyéndote)</label><select id="count" value={count} onChange={e=>setCount(Number(e.target.value))}>{Array.from({length:guest.max_people},(_,i)=><option key={i} value={i+1}>{i+1}</option>)}</select><label htmlFor="names">Nombres de acompañantes (separados por coma)</label><input id="names" value={names} onChange={e=>setNames(e.target.value)} placeholder="Nombre de acompañante(s)"/><small>No es necesario escribir tu propio nombre.</small></>}
@@ -108,12 +108,33 @@ function SunflowerCorner({className=""}){
     <FlowerHead id={id} x={70} y={150} s={0.9} r={15}/><FlowerHead id={id} x={185} y={170} s={0.6} r={-20}/><FlowerHead id={id} x={150} y={70} s={1.3}/>
   </svg>;
 }
+function GoldDefs({id}){
+  return <defs><linearGradient id={id+"g"} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#fff0b3"/><stop offset=".45" stopColor="#e2a52a"/><stop offset="1" stopColor="#9c6410"/></linearGradient></defs>;
+}
+function Rings({className=""}){
+  const id=useSvgId();
+  return <svg className={"blur-decor "+className} viewBox="0 0 120 100" aria-hidden="true"><GoldDefs id={id}/>
+    <circle cx="45" cy="60" r="28" fill="none" stroke={`url(#${id}g)`} strokeWidth="7"/>
+    <circle cx="76" cy="60" r="28" fill="none" stroke={`url(#${id}g)`} strokeWidth="7"/>
+    <path d="M40 30 L45 26 L50 30Z" fill={`url(#${id}g)`}/><path d="M36 19 L41 13 L49 13 L54 19 L45 28Z" fill="#eaf4ff" stroke="#9fb8d8" strokeWidth="1"/>
+  </svg>;
+}
+function Couple({className=""}){
+  return <svg className={"blur-decor "+className} viewBox="0 0 120 120" aria-hidden="true" fill="#5a3a1c">
+    <circle cx="38" cy="22" r="9"/><path d="M25 37 Q38 30 51 37 L53 72 L48 72 L47 114 L40 114 L38 80 L36 114 L29 114 L28 72 L23 72Z"/>
+    <path d="M50 42 Q57 50 66 46" stroke="#5a3a1c" strokeWidth="5" strokeLinecap="round" fill="none"/>
+    <circle cx="73" cy="24" r="8.5"/><path d="M65 22 Q73 10 81 22 Q92 55 100 82 Q86 50 79 30Z" opacity=".6"/>
+    <path d="M66 37 Q73 32 80 37 L81 57 Q94 88 104 116 L48 116 Q57 88 65 57Z"/>
+    <path d="M56 8 C52 2,44 6,50 12 L56 17 L62 12 C68 6,60 2,56 8Z" fill="#d9534f"/>
+  </svg>;
+}
 const PHOTOS = Object.entries(import.meta.glob("./assets/galeria/*.{jpg,jpeg,png,webp,JPG,JPEG,PNG,WEBP}", { eager:true, import:"default" })).sort(([a],[b])=>a.localeCompare(b)).map(([,src])=>src);
 function Gallery() {
   const trackRef=useRef(null);
   if(!PHOTOS.length)return null;
   const scroll=dir=>{const t=trackRef.current;t.scrollBy({left:dir*t.clientWidth,behavior:"smooth"})};
   return <section className="gallery">
+    <Couple className="bd-gallery-couple"/>
     <div className="section-heading"><span>NUESTRA HISTORIA</span><h2>Galería</h2><Sunflower size={34} className="sf-divider"/></div>
     <div className="carousel">
       <button className="carousel-btn prev" onClick={()=>scroll(-1)} aria-label="Foto anterior"><ChevronLeft/></button>
@@ -141,6 +162,7 @@ function PublicInvite() {
   return <main className="page">
     <header className="hero">
       <SunflowerCorner className="tr"/><SunflowerCorner className="bl"/>
+      <Rings className="bd-hero-rings"/><Couple className="bd-hero-couple"/>
       <div className="topline"><Sun size={19}/> CON LA BENDICIÓN DE DIOS Y NUESTRAS FAMILIAS</div>
       <div className="floral"><Sunflower size={56}/></div><p className="script">¡Nos casamos!</p>
       <h1>Patricia <span>&</span><br/>Miguel Angel</h1>
@@ -151,6 +173,7 @@ function PublicInvite() {
       <button className="music" onClick={toggleMusic}>{music?<Volume2 size={16}/>:<VolumeX size={16}/>} Música {music?"activada":"desactivada"}</button>
     </header>
     <section className="details">
+      <Sunflower size={220} className="blur-decor bd-details-sf"/><Rings className="bd-details-rings"/>
       <div className="section-heading"><span>EL GRAN DÍA</span><h2>Nos encantará verte</h2><Sunflower size={34} className="sf-divider"/></div>
       <div className="event-grid">
         <article className="event"><CalendarDays/><h3>Ceremonia religiosa</h3><p>{dateLabel}</p><b>01:30 p.m</b><p>{WEDDING.church}</p><a href={mapUrl(WEDDING.church)} target="_blank" rel="noreferrer">Ver ubicación <MapPin size={14}/></a></article>
@@ -161,7 +184,7 @@ function PublicInvite() {
     </section>
     <Gallery/>
     {isInvite&&<Invite token={token}/>}
-    {!isInvite&&<section className="rsvp card"><div className="eyebrow">CONFIRMACIÓN</div><h2>Confirma tu asistencia</h2><p>Para confirmar, abre el enlace personal que recibiste por WhatsApp.</p><div style={{display:"flex",gap:12,justifyContent:"center",flexWrap:"wrap"}}><a className="primary" href={waUrl(WEDDING.groomWhatsApp)} target="_blank" rel="noreferrer">Escribir a Miguel</a><a className="primary" href={waUrl(WEDDING.brideWhatsApp)} target="_blank" rel="noreferrer">Escribir a Paty</a></div></section>}
+    {!isInvite&&<section className="rsvp card"><Sunflower size={170} className="blur-decor bd-rsvp-sf"/><div className="eyebrow">CONFIRMACIÓN</div><h2>Confirma tu asistencia</h2><p>Para confirmar, abre el enlace personal que recibiste por WhatsApp.</p><div style={{display:"flex",gap:12,justifyContent:"center",flexWrap:"wrap"}}><a className="primary" href={waUrl(WEDDING.groomWhatsApp)} target="_blank" rel="noreferrer">Escribir a Miguel</a><a className="primary" href={waUrl(WEDDING.brideWhatsApp)} target="_blank" rel="noreferrer">Escribir a Paty</a></div></section>}
     <footer><Sunflower size={44}/><p>Con cariño, Paty & Mike</p><small>20 de marzo de 2027 · San Nicolás Ixmiquilpan, Hidalgo</small></footer>
   </main>;
 }
