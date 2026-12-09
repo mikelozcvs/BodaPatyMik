@@ -1,0 +1,43 @@
+:root{color:#4a2c17;background:#f6efd9}
+.page{background:#fffaea}
+.hero{background:radial-gradient(ellipse at top,#fffbea 0,#fbf1d3 75%)}
+.hero:before{content:"";inset:18px;top:18px;border:2px solid #e6a822;border-radius:4px;transform:none;pointer-events:none}
+.hero:after{content:none}
+.hero>*{position:relative;z-index:1}
+.hero>.sunflower-corner{position:absolute;z-index:0;width:230px;height:230px;pointer-events:none}
+.sunflower-corner.tr{top:-40px;right:-40px}
+.sunflower-corner.bl{bottom:-40px;left:-40px;transform:rotate(180deg)}
+.topline,.eyebrow{color:#b77a0d}
+.floral{line-height:0}
+.script{color:#a0640f}
+.hero h1{color:#4a2a14}
+.hero h1 span{color:#e09b12}
+.goldline{background:#eab02a}
+.date{color:#8a5414}
+.intro{color:#6e5640}
+.countdown div{background:#fffdf3;border-color:#f1d68a}
+.countdown strong{color:#c9850c}
+.countdown span{color:#8a6a4a}
+.music,.ghost{border-color:#1f43a8;color:#1f43a8}
+.details{background:#fffcf0}
+.section-heading span{color:#c48812}
+.section-heading h2,.rsvp h2{color:#4a2a14}
+.sf-divider{display:block;margin:6px auto 0}
+.event{border-color:#f3dfa4;background:#fffbee}
+.event>svg{color:#e2a015}
+.event h3,.timeline h3,.dress h3{color:#5a3a1c}
+.event b,.event a{color:#a0640f}
+.event a{border-bottom-color:#eac661}
+.timeline-row{border-left-color:#eac661}
+.timeline-row>b{color:#c9850c}
+.dress{background:#fdf2d3}
+.dress p{color:#a0640f}
+.gallery{background:#fffaea}
+.carousel-btn{color:#1f43a8}
+.card{background:#fffdf4;border-color:#f1d68a}
+.primary{background:#1f43a8;color:#fff;box-shadow:0 6px 16px rgba(31,67,168,.25)}
+.primary:hover{background:#17337f}
+.choice button.selected{border-color:#1f43a8;background:#eef2fc;color:#1f43a8}
+footer{background:#fbefc9;color:#8a5414}
+@media(max-width:640px){.hero{padding-top:78px}.hero>.sunflower-corner{width:125px;height:125px}.sunflower-corner.tr{top:-32px;right:-32px}.sunflower-corner.bl{bottom:-32px;left:-32px}.hero:before{inset:10px}}
+.sunflower,.sunflower-corner{filter:drop-shadow(0 3px 5px rgba(90,55,5,.28))}

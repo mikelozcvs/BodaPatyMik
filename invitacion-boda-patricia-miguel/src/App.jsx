@@ -67,13 +67,54 @@ function Invite({token}) {
     </form><p className="small center">Fecha límite para confirmar: {new Date(WEDDING.rsvpDeadline+"T12:00:00").toLocaleDateString("es-MX",{day:"numeric",month:"long",year:"numeric"})}</p>
   </section>;
 }
+const PETAL = "M0 -13 C 6 -20, 8.5 -34, 1 -47 Q 0 -49 -1 -47 C -8.5 -34, -6 -20, 0 -13Z";
+const jitter = (i, k) => Math.sin(i * k) * 0.5 + Math.sin(i * k * 2.3) * 0.5;
+const PETALS = Array.from({length:22}, (_,i) => ({ angle: i*360/22 + jitter(i,12.9)*5, len: 0.9 + jitter(i,7.3)*0.1 }));
+const SEEDS = Array.from({length:150}, (_,i) => { const a=i*137.508*Math.PI/180, r=1.3*Math.sqrt(i+1); return { x:r*Math.cos(a), y:r*Math.sin(a), r:0.5+i/150*0.6, light:i%3===0 }; });
+function SunflowerDefs({id}){
+  return <defs>
+    <linearGradient id={id+"pf"} x1="0" y1="1" x2="0" y2="0"><stop offset="0" stopColor="#c9780a"/><stop offset=".35" stopColor="#f2b21f"/><stop offset=".8" stopColor="#ffd447"/><stop offset="1" stopColor="#ffe27a"/></linearGradient>
+    <linearGradient id={id+"pb"} x1="0" y1="1" x2="0" y2="0"><stop offset="0" stopColor="#8f4f06"/><stop offset=".4" stopColor="#d48d12"/><stop offset="1" stopColor="#f0b02a"/></linearGradient>
+    <radialGradient id={id+"c"}><stop offset="0" stopColor="#2a1405"/><stop offset=".55" stopColor="#4a2810"/><stop offset=".85" stopColor="#6e4116"/><stop offset="1" stopColor="#8a5a1c"/></radialGradient>
+    <linearGradient id={id+"l"} x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#4f6e2a"/><stop offset=".6" stopColor="#7fa043"/><stop offset="1" stopColor="#a6c266"/></linearGradient>
+  </defs>;
+}
+function FlowerHead({id,x=0,y=0,s=1,r=0}){
+  return <g transform={`translate(${x} ${y}) rotate(${r}) scale(${s})`}>
+    {PETALS.map((p,i)=><path key={"b"+i} d={PETAL} fill={`url(#${id}pb)`} transform={`rotate(${p.angle+360/44}) scale(${p.len*0.95} ${p.len})`}/>)}
+    {PETALS.map((p,i)=><g key={i} transform={`rotate(${p.angle}) scale(${p.len*0.9})`}><path d={PETAL} fill={`url(#${id}pf)`}/><path d="M0 -15 L0 -44" stroke="#b56d06" strokeOpacity=".35" strokeWidth=".7"/></g>)}
+    <circle r="18.5" fill="#3a1f08" opacity=".35"/>
+    <circle r="17" fill={`url(#${id}c)`}/>
+    {SEEDS.map((d,i)=><circle key={"s"+i} cx={d.x} cy={d.y} r={d.r} fill={d.light?"#9a6a2a":"#1f0f04"} opacity={d.light?.55:.7}/>)}
+  </g>;
+}
+function Leaf({id,x,y,r=0,s=1}){
+  return <g transform={`translate(${x} ${y}) rotate(${r}) scale(${s})`}>
+    <path d="M0 0 C 18 -20, 62 -24, 95 0 C 62 18, 18 16, 0 0Z" fill={`url(#${id}l)`}/>
+    <path d="M2 0 Q 48 -4 92 0" stroke="#3f5a20" strokeOpacity=".55" strokeWidth="1.2" fill="none"/>
+    {[20,38,56,72].map(v=><g key={v} stroke="#3f5a20" strokeOpacity=".35" strokeWidth=".8" fill="none"><path d={`M${v} -2 Q ${v+10} -9 ${v+18} -12`}/><path d={`M${v} 1 Q ${v+10} 7 ${v+18} 9`}/></g>)}
+  </g>;
+}
+const useSvgId = () => "sf" + React.useId().replace(/[^a-zA-Z0-9]/g, "");
+function Sunflower({size=40,className=""}){
+  const id=useSvgId();
+  return <svg className={"sunflower "+className} width={size} height={size} viewBox="-50 -50 100 100" aria-hidden="true"><SunflowerDefs id={id}/><FlowerHead id={id}/></svg>;
+}
+function SunflowerCorner({className=""}){
+  const id=useSvgId();
+  return <svg className={"sunflower-corner "+className} viewBox="0 0 220 220" aria-hidden="true">
+    <SunflowerDefs id={id}/>
+    <Leaf id={id} x={70} y={150} r={-40} s={1.05}/><Leaf id={id} x={40} y={60} r={35} s={0.9}/><Leaf id={id} x={120} y={190} r={-10} s={0.85}/>
+    <FlowerHead id={id} x={70} y={150} s={0.9} r={15}/><FlowerHead id={id} x={185} y={170} s={0.6} r={-20}/><FlowerHead id={id} x={150} y={70} s={1.3}/>
+  </svg>;
+}
 const PHOTOS = Object.entries(import.meta.glob("./assets/galeria/*.{jpg,jpeg,png,webp,JPG,JPEG,PNG,WEBP}", { eager:true, import:"default" })).sort(([a],[b])=>a.localeCompare(b)).map(([,src])=>src);
 function Gallery() {
   const trackRef=useRef(null);
   if(!PHOTOS.length)return null;
   const scroll=dir=>{const t=trackRef.current;t.scrollBy({left:dir*t.clientWidth,behavior:"smooth"})};
   return <section className="gallery">
-    <div className="section-heading"><span>NUESTRA HISTORIA</span><h2>Galería</h2><i>✿</i></div>
+    <div className="section-heading"><span>NUESTRA HISTORIA</span><h2>Galería</h2><Sunflower size={34} className="sf-divider"/></div>
     <div className="carousel">
       <button className="carousel-btn prev" onClick={()=>scroll(-1)} aria-label="Foto anterior"><ChevronLeft/></button>
       <div className="carousel-track" ref={trackRef}>{PHOTOS.map((src,i)=><img key={src} src={src} alt={`Foto ${i+1}`} loading="lazy"/>)}</div>
@@ -99,8 +140,9 @@ function PublicInvite() {
   const isInvite=window.location.pathname.startsWith("/invitacion/");
   return <main className="page">
     <header className="hero">
+      <SunflowerCorner className="tr"/><SunflowerCorner className="bl"/>
       <div className="topline"><Sun size={19}/> CON LA BENDICIÓN DE DIOS Y NUESTRAS FAMILIAS</div>
-      <div className="floral">✿</div><p className="script">¡Nos casamos!</p>
+      <div className="floral"><Sunflower size={56}/></div><p className="script">¡Nos casamos!</p>
       <h1>Patricia <span>&</span><br/>Miguel Angel</h1>
       <div className="goldline"></div><p className="date">{dateLabel}</p>
       <p className="intro">Hay momentos que se vuelven inolvidables cuando se comparten con las personas que queremos. Nos encantaría que nos acompañaras.</p>
@@ -109,7 +151,7 @@ function PublicInvite() {
       <button className="music" onClick={toggleMusic}>{music?<Volume2 size={16}/>:<VolumeX size={16}/>} Música {music?"activada":"desactivada"}</button>
     </header>
     <section className="details">
-      <div className="section-heading"><span>EL GRAN DÍA</span><h2>Nos encantará verte</h2><i>✿</i></div>
+      <div className="section-heading"><span>EL GRAN DÍA</span><h2>Nos encantará verte</h2><Sunflower size={34} className="sf-divider"/></div>
       <div className="event-grid">
         <article className="event"><CalendarDays/><h3>Ceremonia religiosa</h3><p>{dateLabel}</p><b>01:30 p.m</b><p>{WEDDING.church}</p><a href={mapUrl(WEDDING.church)} target="_blank" rel="noreferrer">Ver ubicación <MapPin size={14}/></a></article>
         <article className="event"><Heart/><h3>Recepción</h3><p>{dateLabel}</p><b>03:30 p.m</b><p>{WEDDING.reception}</p><a href={mapUrl(WEDDING.reception+", Hidalgo, México")} target="_blank" rel="noreferrer">Ver ubicación <MapPin size={14}/></a></article>
@@ -120,7 +162,7 @@ function PublicInvite() {
     <Gallery/>
     {isInvite&&<Invite token={token}/>}
     {!isInvite&&<section className="rsvp card"><div className="eyebrow">CONFIRMACIÓN</div><h2>Confirma tu asistencia</h2><p>Para confirmar, abre el enlace personal que recibiste por WhatsApp.</p><div style={{display:"flex",gap:12,justifyContent:"center",flexWrap:"wrap"}}><a className="primary" href={waUrl(WEDDING.groomWhatsApp)} target="_blank" rel="noreferrer">Escribir a Miguel</a><a className="primary" href={waUrl(WEDDING.brideWhatsApp)} target="_blank" rel="noreferrer">Escribir a Paty</a></div></section>}
-    <footer><Sun/><p>Con cariño, Paty & Mike</p><small>20 de marzo de 2027 · San Nicolás Ixmiquilpan, Hidalgo</small></footer>
+    <footer><Sunflower size={44}/><p>Con cariño, Paty & Mike</p><small>20 de marzo de 2027 · San Nicolás Ixmiquilpan, Hidalgo</small></footer>
   </main>;
 }
 function Admin() {
