@@ -48,9 +48,9 @@ cp .env.example .env
 ```
 Edita `.env`:
 ```
-VITE_SUPABASE_URL=https://TU-PROYECTO.supabase.co
-VITE_SUPABASE_ANON_KEY=TU_ANON_PUBLIC_KEY
-VITE_PUBLIC_SITE_URL=http://localhost:5173
+MIKE_SUPABASE_URL=https://TU-PROYECTO.supabase.co
+MIKE_SUPABASE_ANON_KEY=TU_ANON_PUBLIC_KEY
+MIKE_PUBLIC_SITE_URL=http://localhost:5173
 ```
 Luego:
 ```
@@ -61,8 +61,8 @@ Abre la URL local indicada por Vite.
 ## 4. Publicar
 1. Sube el proyecto a un repositorio privado de GitHub.
 2. En Vercel importa el repositorio.
-3. Agrega las variables `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` y `VITE_PUBLIC_SITE_URL`.
-4. Publica. Configura `VITE_PUBLIC_SITE_URL` con el dominio final y vuelve a desplegar.
+3. Agrega las variables `MIKE_SUPABASE_URL`, `MIKE_SUPABASE_ANON_KEY` y `MIKE_PUBLIC_SITE_URL`.
+4. Publica. Configura `MIKE_PUBLIC_SITE_URL` con el dominio final y vuelve a desplegar.
 5. El archivo `vercel.json` permite que las rutas personalizadas carguen la aplicación.
 
 ## 5. Administrar invitados

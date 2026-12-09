@@ -1,5 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
-const url = import.meta.env.VITE_SUPABASE_URL;
-const key = import.meta.env.VITE_SUPABASE_ANON_KEY;
+const url = import.meta.env.MIKE_SUPABASE_URL;
+const key = import.meta.env.MIKE_SUPABASE_ANON_KEY;
 export const supabase = url && key && !url.includes("TU-PROYECTO") ? createClient(url, key) : null;
-export const siteUrl = (import.meta.env.VITE_PUBLIC_SITE_URL || window.location.origin).replace(/\/$/, "");
+export const siteUrl = (import.meta.env.MIKE_PUBLIC_SITE_URL || window.location.origin).replace(/\/$/, "");
