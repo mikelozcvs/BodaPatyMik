@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { supabase, siteUrl } from "./supabase";
-import { Sun, MapPin, CalendarDays, Clock, Music2, VolumeX, Volume2, Heart, Lock, Users, CheckCircle2, XCircle, Download, Plus, Search, Copy, LogOut, RefreshCw } from "lucide-react";
+import musicSrc from "./assets/musica/Innerbloom.mp3";
+import { Sun, MapPin, CalendarDays, Clock, Music2, VolumeX, Volume2, Heart, Lock, Users, CheckCircle2, XCircle, Download, Plus, Search, Copy, LogOut, RefreshCw, ChevronLeft, ChevronRight } from "lucide-react";
 
 const WEDDING = {
   bride: "Patricia Dajui Donghu",
@@ -16,7 +17,10 @@ const WEDDING = {
   brideWhatsApp: "524428245625",
   itinerary: [
     { time: "13:30", title: "Ceremonia religiosa", place: "Iglesia de San Nicolás" },
-    { time: "15:00", title: "Recepción y comida", place: "Rancho La Purísima" }
+    { time: "15:30", title: "Recepción de invitados", place: "Rancho La Purísima" },
+    { time: "16:00", title: "Música en vivo y Comida", place: "Rancho La Purísima" },
+    { time: "19:00", title: "Vals de los novios", place: "Rancho La Purísima" },
+    { time: "20:00", title: "Fiesta hasta el amanecer", place: "Rancho La Purísima" }
   ]
 };
 const dateLabel = new Date(WEDDING.date + "T12:00:00").toLocaleDateString("es-MX", { weekday:"long", day:"numeric", month:"long", year:"numeric" });
@@ -63,6 +67,20 @@ function Invite({token}) {
     </form><p className="small center">Fecha límite para confirmar: {new Date(WEDDING.rsvpDeadline+"T12:00:00").toLocaleDateString("es-MX",{day:"numeric",month:"long",year:"numeric"})}</p>
   </section>;
 }
+const PHOTOS = Object.entries(import.meta.glob("./assets/galeria/*.{jpg,jpeg,png,webp,JPG,JPEG,PNG,WEBP}", { eager:true, import:"default" })).sort(([a],[b])=>a.localeCompare(b)).map(([,src])=>src);
+function Gallery() {
+  const trackRef=useRef(null);
+  if(!PHOTOS.length)return null;
+  const scroll=dir=>{const t=trackRef.current;t.scrollBy({left:dir*t.clientWidth,behavior:"smooth"})};
+  return <section className="gallery">
+    <div className="section-heading"><span>NUESTRA HISTORIA</span><h2>Galería</h2><i>✿</i></div>
+    <div className="carousel">
+      <button className="carousel-btn prev" onClick={()=>scroll(-1)} aria-label="Foto anterior"><ChevronLeft/></button>
+      <div className="carousel-track" ref={trackRef}>{PHOTOS.map((src,i)=><img key={src} src={src} alt={`Foto ${i+1}`} loading="lazy"/>)}</div>
+      <button className="carousel-btn next" onClick={()=>scroll(1)} aria-label="Foto siguiente"><ChevronRight/></button>
+    </div>
+  </section>;
+}
 function PublicInvite() {
   const [music,setMusic]=useState(false);
   const audioRef=useRef(null);
@@ -87,7 +105,7 @@ function PublicInvite() {
       <div className="goldline"></div><p className="date">{dateLabel}</p>
       <p className="intro">Hay momentos que se vuelven inolvidables cuando se comparten con las personas que queremos. Nos encantaría que nos acompañaras.</p>
       <Countdown/>
-      <audio ref={audioRef} src="/Innerbloom.mp3" loop preload="auto"/>
+      <audio ref={audioRef} src={musicSrc} loop preload="auto"/>
       <button className="music" onClick={toggleMusic}>{music?<Volume2 size={16}/>:<VolumeX size={16}/>} Música {music?"activada":"desactivada"}</button>
     </header>
     <section className="details">
@@ -99,6 +117,7 @@ function PublicInvite() {
       <div className="timeline"><h3>Itinerario</h3>{WEDDING.itinerary.map((x,i)=><div className="timeline-row" key={i}><b>{x.time}</b><span>{x.title}<small>{x.place}</small></span></div>)}</div>
       <div className="dress"><h3>Código de vestimenta</h3><p>{WEDDING.dressCode}</p><small>Los detalles adicionales se actualizarán aquí.</small></div>
     </section>
+    <Gallery/>
     {isInvite&&<Invite token={token}/>}
     {!isInvite&&<section className="rsvp card"><div className="eyebrow">CONFIRMACIÓN</div><h2>Confirma tu asistencia</h2><p>Para confirmar, abre el enlace personal que recibiste por WhatsApp.</p><div style={{display:"flex",gap:12,justifyContent:"center",flexWrap:"wrap"}}><a className="primary" href={waUrl(WEDDING.groomWhatsApp)} target="_blank" rel="noreferrer">Escribir a Miguel</a><a className="primary" href={waUrl(WEDDING.brideWhatsApp)} target="_blank" rel="noreferrer">Escribir a Paty</a></div></section>}
     <footer><Sun/><p>Con cariño, Paty & Mike</p><small>20 de marzo de 2027 · San Nicolás Ixmiquilpan, Hidalgo</small></footer>
