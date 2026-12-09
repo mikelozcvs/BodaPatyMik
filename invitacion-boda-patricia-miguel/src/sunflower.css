@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Forum&family=Pinyon+Script&display=swap');
 :root{color:#4a2c17;background:#f6efd9}
 .page{background:#fffaea}
 .hero{background:radial-gradient(ellipse at top,#fffbea 0,#fbf1d3 75%)}
@@ -41,3 +42,20 @@
 footer{background:#fbefc9;color:#8a5414}
 @media(max-width:640px){.hero{padding-top:78px}.hero>.sunflower-corner{width:125px;height:125px}.sunflower-corner.tr{top:-32px;right:-32px}.sunflower-corner.bl{bottom:-32px;left:-32px}.hero:before{inset:10px}}
 .sunflower,.sunflower-corner{filter:drop-shadow(0 3px 5px rgba(90,55,5,.28))}
+:root{font-family:'Forum',serif}
+.hero h1,.section-heading h2,.rsvp h2,.script,footer p,.admin h1,.admin-box h2{font-family:'Pinyon Script',cursive;font-weight:400;font-style:normal;letter-spacing:0}
+.hero h1{font-size:clamp(52px,10vw,96px);line-height:1.05;margin:10px 0 18px}
+.hero h1 span{font-style:normal;font-size:.8em}
+.script{font-size:34px;margin:6px 0}
+.section-heading h2,.rsvp h2{font-size:clamp(40px,7vw,54px);line-height:1.15}
+.event h3,.timeline h3,.dress h3,.countdown strong{font-family:'Forum',serif;font-weight:400}
+.event h3,.timeline h3,.dress h3{font-size:24px;letter-spacing:.5px}
+.countdown strong{font-size:30px}
+footer p{font-size:32px}
+.admin h1{font-size:44px}
+.date{font-family:'Forum',serif;font-size:24px;letter-spacing:.5px}
+.topline,.eyebrow,.section-heading span,.countdown span{font-family:'Forum',serif}
+.primary{font:400 16px 'Forum',serif;letter-spacing:.8px}
+.intro,.event p,.rsvp>p{font-size:16px}
+.music,.ghost,.carousel-btn,button{font-family:inherit}
+@media(max-width:640px){.countdown strong{font-size:24px}}

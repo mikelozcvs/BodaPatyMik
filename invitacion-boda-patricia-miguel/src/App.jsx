@@ -33,10 +33,10 @@ function SetupNotice() {
 }
 function Countdown() {
   const [now,setNow] = useState(Date.now());
-  useEffect(()=>{const t=setInterval(()=>setNow(Date.now()),60000);return()=>clearInterval(t)},[]);
+  useEffect(()=>{const t=setInterval(()=>setNow(Date.now()),1000);return()=>clearInterval(t)},[]);
   const diff = Math.max(0,new Date(WEDDING.date+"T13:30:00").getTime()-now);
-  const days=Math.floor(diff/86400000), hours=Math.floor(diff%86400000/3600000), mins=Math.floor(diff%3600000/60000);
-  return <div className="countdown">{[[days,"días"],[hours,"horas"],[mins,"minutos"]].map(([n,l])=><div key={l}><strong>{n}</strong><span>{l}</span></div>)}</div>;
+  const days=Math.floor(diff/86400000), hours=Math.floor(diff%86400000/3600000), mins=Math.floor(diff%3600000/60000), secs=Math.floor(diff%60000/1000);
+  return <div className="countdown">{[[days,"días"],[hours,"horas"],[mins,"minutos"],[secs,"segundos"]].map(([n,l])=><div key={l}><strong>{n}</strong><span>{l}</span></div>)}</div>;
 }
 function Invite({token}) {
   const [guest,setGuest]=useState(null), [status,setStatus]=useState("loading"), [attending,setAttending]=useState("yes"), [count,setCount]=useState(1), [names,setNames]=useState(""), [notes,setNotes]=useState(""), [saving,setSaving]=useState(false), [message,setMessage]=useState("");
