@@ -12,6 +12,8 @@ const WEDDING = {
   receptionAddress: "",
   dressCode: "Formal",
   rsvpDeadline: "2027-03-01",
+  groomWhatsApp: "524422633405",
+  brideWhatsApp: "524428245625",
   itinerary: [
     { time: "13:30", title: "Ceremonia religiosa", place: "Iglesia de San Nicolás" },
     { time: "15:00", title: "Recepción y comida", place: "Rancho La Purísima" }
@@ -19,6 +21,7 @@ const WEDDING = {
 };
 const dateLabel = new Date(WEDDING.date + "T12:00:00").toLocaleDateString("es-MX", { weekday:"long", day:"numeric", month:"long", year:"numeric" });
 const fmt = n => new Intl.NumberFormat("es-MX").format(n);
+const waUrl = phone => "https://wa.me/" + phone;
 const mapUrl = q => "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q);
 
 function SetupNotice() {
@@ -68,6 +71,12 @@ function PublicInvite() {
     if(music){a.pause();setMusic(false)}
     else a.play().then(()=>setMusic(true)).catch(()=>setMusic(false));
   }
+  useEffect(()=>{
+    const a=audioRef.current;if(!a||!music)return;
+    const onVisibility=()=>{if(document.hidden)a.pause();else a.play().catch(()=>{})};
+    document.addEventListener("visibilitychange",onVisibility);
+    return()=>document.removeEventListener("visibilitychange",onVisibility);
+  },[music]);
   const token=window.location.pathname.split("/").filter(Boolean).at(-1);
   const isInvite=window.location.pathname.startsWith("/invitacion/");
   return <main className="page">
@@ -84,14 +93,14 @@ function PublicInvite() {
     <section className="details">
       <div className="section-heading"><span>EL GRAN DÍA</span><h2>Nos encantará verte</h2><i>✿</i></div>
       <div className="event-grid">
-        <article className="event"><CalendarDays/><h3>Ceremonia religiosa</h3><p>{dateLabel}</p><b>13:30 horas</b><p>{WEDDING.church}</p><a href={mapUrl(WEDDING.church)} target="_blank" rel="noreferrer">Ver ubicación <MapPin size={14}/></a></article>
-        <article className="event"><Heart/><h3>Recepción</h3><p>{dateLabel}</p><b>Horario por confirmar</b><p>{WEDDING.reception}</p><a href={mapUrl(WEDDING.reception+", Hidalgo, México")} target="_blank" rel="noreferrer">Ver ubicación <MapPin size={14}/></a></article>
+        <article className="event"><CalendarDays/><h3>Ceremonia religiosa</h3><p>{dateLabel}</p><b>01:30 p.m</b><p>{WEDDING.church}</p><a href={mapUrl(WEDDING.church)} target="_blank" rel="noreferrer">Ver ubicación <MapPin size={14}/></a></article>
+        <article className="event"><Heart/><h3>Recepción</h3><p>{dateLabel}</p><b>03:30 p.m</b><p>{WEDDING.reception}</p><a href={mapUrl(WEDDING.reception+", Hidalgo, México")} target="_blank" rel="noreferrer">Ver ubicación <MapPin size={14}/></a></article>
       </div>
       <div className="timeline"><h3>Itinerario</h3>{WEDDING.itinerary.map((x,i)=><div className="timeline-row" key={i}><b>{x.time}</b><span>{x.title}<small>{x.place}</small></span></div>)}</div>
       <div className="dress"><h3>Código de vestimenta</h3><p>{WEDDING.dressCode}</p><small>Los detalles adicionales se actualizarán aquí.</small></div>
     </section>
     {isInvite&&<Invite token={token}/>}
-    {!isInvite&&<section className="rsvp card"><div className="eyebrow">CONFIRMACIÓN</div><h2>Confirma tu asistencia</h2><p>Para confirmar, abre el enlace personal que recibiste por WhatsApp.</p><a className="primary" href="#confirmar">Tengo mi invitación personal</a></section>}
+    {!isInvite&&<section className="rsvp card"><div className="eyebrow">CONFIRMACIÓN</div><h2>Confirma tu asistencia</h2><p>Para confirmar, abre el enlace personal que recibiste por WhatsApp.</p><div style={{display:"flex",gap:12,justifyContent:"center",flexWrap:"wrap"}}><a className="primary" href={waUrl(WEDDING.groomWhatsApp)} target="_blank" rel="noreferrer">Escribir a Miguel</a><a className="primary" href={waUrl(WEDDING.brideWhatsApp)} target="_blank" rel="noreferrer">Escribir a Paty</a></div></section>}
     <footer><Sun/><p>Con cariño, Paty & Mike</p><small>20 de marzo de 2027 · San Nicolás Ixmiquilpan, Hidalgo</small></footer>
   </main>;
 }
