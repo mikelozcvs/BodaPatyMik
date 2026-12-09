@@ -1,4 +1,4 @@
-# Invitación digital — Patricia & Miguel Ángel
+# Invitación digital — Patricia & Miguel Angel
 
 Proyecto React + Vite + Supabase. Incluye invitación pública, enlace individual por invitado, formulario RSVP, panel privado y exportación CSV.
 

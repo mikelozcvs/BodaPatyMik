@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { supabase, siteUrl } from "./supabase";
 import { Sun, MapPin, CalendarDays, Clock, Music2, VolumeX, Volume2, Heart, Lock, Users, CheckCircle2, XCircle, Download, Plus, Search, Copy, LogOut, RefreshCw } from "lucide-react";
 
@@ -62,18 +62,24 @@ function Invite({token}) {
 }
 function PublicInvite() {
   const [music,setMusic]=useState(false);
+  const audioRef=useRef(null);
+  function toggleMusic(){
+    const a=audioRef.current;if(!a)return;
+    if(music){a.pause();setMusic(false)}
+    else a.play().then(()=>setMusic(true)).catch(()=>setMusic(false));
+  }
   const token=window.location.pathname.split("/").filter(Boolean).at(-1);
   const isInvite=window.location.pathname.startsWith("/invitacion/");
   return <main className="page">
     <header className="hero">
       <div className="topline"><Sun size={19}/> CON LA BENDICIÓN DE DIOS Y NUESTRAS FAMILIAS</div>
       <div className="floral">✿</div><p className="script">¡Nos casamos!</p>
-      <h1>Patricia <span>&</span><br/>Miguel Ángel</h1>
+      <h1>Patricia <span>&</span><br/>Miguel Angel</h1>
       <div className="goldline"></div><p className="date">{dateLabel}</p>
       <p className="intro">Hay momentos que se vuelven inolvidables cuando se comparten con las personas que queremos. Nos encantaría que nos acompañaras.</p>
       <Countdown/>
-      <button className="music" onClick={()=>setMusic(!music)}>{music?<Volume2 size={16}/>:<VolumeX size={16}/>} Música {music?"activada":"desactivada"}</button>
-      <p className="music-note">Control visual disponible; agrega tu archivo de música autorizado para habilitar reproducción.</p>
+      <audio ref={audioRef} src="/Innerbloom.mp3" loop preload="auto"/>
+      <button className="music" onClick={toggleMusic}>{music?<Volume2 size={16}/>:<VolumeX size={16}/>} Música {music?"activada":"desactivada"}</button>
     </header>
     <section className="details">
       <div className="section-heading"><span>EL GRAN DÍA</span><h2>Nos encantará verte</h2><i>✿</i></div>
@@ -86,7 +92,7 @@ function PublicInvite() {
     </section>
     {isInvite&&<Invite token={token}/>}
     {!isInvite&&<section className="rsvp card"><div className="eyebrow">CONFIRMACIÓN</div><h2>Confirma tu asistencia</h2><p>Para confirmar, abre el enlace personal que recibiste por WhatsApp.</p><a className="primary" href="#confirmar">Tengo mi invitación personal</a></section>}
-    <footer><Sun/><p>Con cariño, Patricia & Miguel Ángel</p><small>20 de marzo de 2027 · Ixmiquilpan, Hidalgo</small></footer>
+    <footer><Sun/><p>Con cariño, Paty & Mike</p><small>20 de marzo de 2027 · San Nicolás Ixmiquilpan, Hidalgo</small></footer>
   </main>;
 }
 function Admin() {
