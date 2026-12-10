@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { supabase, siteUrl } from "./supabase";
 import musicSrc from "./assets/musica/Innerbloom.mp3";
-import { Sun, MapPin, CalendarDays, Clock, Music2, VolumeX, Volume2, Heart, Lock, Users, CheckCircle2, XCircle, Download, Plus, Search, Copy, LogOut, RefreshCw } from "lucide-react";
+import { Sun, MapPin, CalendarDays, Clock, Music2, VolumeX, Volume2, Heart, Lock, Users, CheckCircle2, XCircle, Download, Plus, Search, Copy, LogOut, RefreshCw, Upload } from "lucide-react";
 
 const WEDDING = {
   bride: "Paty Dajui Donghu",
@@ -195,23 +195,51 @@ function PublicInvite() {
     <footer><Sunflower size={44}/><p>Con cariño, Paty & Mike</p><small>20 de marzo de 2027 · San Nicolás Ixmiquilpan, Hidalgo</small></footer>
   </main>;
 }
+function parseCsv(text){
+  const rows=[];let row=[],field="",q=false;
+  for(let i=0;i<text.length;i++){const c=text[i];
+    if(q){if(c==='"'){if(text[i+1]==='"'){field+='"';i++}else q=false}else field+=c}
+    else if(c==='"')q=true;
+    else if(c===','){row.push(field);field=""}
+    else if(c==='\n'||c==='\r'){if(c==='\r'&&text[i+1]==='\n')i++;row.push(field);rows.push(row);row=[];field=""}
+    else field+=c}
+  if(field||row.length){row.push(field);rows.push(row)}
+  return rows.filter(r=>r.some(x=>x.trim()));
+}
 function Admin() {
-  const [session,setSession]=useState(null),[email,setEmail]=useState(""),[password,setPassword]=useState(""),[guests,setGuests]=useState([]),[query,setQuery]=useState(""),[error,setError]=useState(""),[newName,setNewName]=useState(""),[max,setMax]=useState(1),[busy,setBusy]=useState(false);
+  const [session,setSession]=useState(null),[email,setEmail]=useState(""),[password,setPassword]=useState(""),[guests,setGuests]=useState([]),[query,setQuery]=useState(""),[error,setError]=useState(""),[newName,setNewName]=useState(""),[max,setMax]=useState(1),[busy,setBusy]=useState(false),[csvBusy,setCsvBusy]=useState(false),[csvMsg,setCsvMsg]=useState("");
   useEffect(()=>{if(!supabase)return;supabase.auth.getSession().then(({data})=>setSession(data.session));const {data:{subscription}}=supabase.auth.onAuthStateChange((_e,s)=>setSession(s));return()=>subscription.unsubscribe()},[]);
   async function load(){if(!supabase)return;setBusy(true);const {data,error}=await supabase.from("guests").select("*").order("name");if(error)setError(error.message);else setGuests(data||[]);setBusy(false)}
   useEffect(()=>{if(session)load()},[session]);
   async function login(e){e.preventDefault();setError("");const {error}=await supabase.auth.signInWithPassword({email,password});if(error)setError(error.message)}
   async function addGuest(e){e.preventDefault();const token=crypto.randomUUID()+crypto.randomUUID().replaceAll("-","");const {error}=await supabase.from("guests").insert({name:newName.trim(),token,max_people:Number(max)});if(error){setError(error.message);return}setNewName("");setMax(1);load()}
   async function remove(id){if(!confirm("¿Eliminar esta invitación?"))return;const {error}=await supabase.from("guests").delete().eq("id",id);if(error)setError(error.message);load()}
+  async function importCsv(e){
+    const file=e.target.files?.[0];e.target.value="";if(!file)return;
+    setError("");setCsvMsg("");setCsvBusy(true);
+    const text=await file.text();
+    const rows=parseCsv(text.replace(/^\uFEFF/,""));
+    if(rows.length&&/nombre|name|invitado/i.test(rows[0][0]||""))rows.shift();
+    const items=rows.map(r=>({name:String(r[0]||"").trim(),max_people:parseInt(r[1],10)||1}))
+      .filter(x=>x.name).map(x=>({name:x.name.slice(0,160),token:crypto.randomUUID()+crypto.randomUUID().replaceAll("-",""),max_people:Math.min(20,Math.max(1,x.max_people))}));
+    if(!items.length){setCsvBusy(false);setError("No se encontraron registros válidos. Usa columnas: nombre, número de personas.");return}
+    const {error}=await supabase.from("guests").insert(items);
+    setCsvBusy(false);
+    if(error){setError(error.message);return}
+    setCsvMsg(`${items.length} ${items.length===1?"invitación creada":"invitaciones creadas"} correctamente.`);load();
+  }
   const filtered=guests.filter(g=>g.name.toLowerCase().includes(query.toLowerCase()));
   const yes=guests.filter(g=>g.rsvp_status==="yes"), no=guests.filter(g=>g.rsvp_status==="no"), pending=guests.filter(g=>!g.rsvp_status);
   const people=yes.reduce((s,g)=>s+(g.attendee_count||0),0), companions=yes.reduce((s,g)=>s+Math.max(0,(g.attendee_count||0)-1),0);
-  function csv(){const rows=[["Invitado","Cupo","Estado","Asistentes","Acompañantes","Fecha respuesta"],...guests.map(g=>[g.name,g.max_people,g.rsvp_status||"Pendiente",g.attendee_count||0,(g.companion_names||[]).join("; "),g.responded_at||""])];const blob=new Blob(["\ufeff"+rows.map(r=>r.map(v=>'"'+String(v??"").replaceAll('"','""')+'"').join(",")).join("\n")],{type:"text/csv;charset=utf-8;"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="confirmaciones-boda.csv";a.click();URL.revokeObjectURL(a.href)}
+  function csv(){const rows=[["Invitado","Cupo","Estado","Asistentes","Acompañantes","Fecha respuesta","Enlace de invitación"],...guests.map(g=>[g.name,g.max_people,g.rsvp_status||"Pendiente",g.attendee_count||0,(g.companion_names||[]).join("; "),g.responded_at||"",`${siteUrl}/invitacion/${g.token}`])];const blob=new Blob(["\ufeff"+rows.map(r=>r.map(v=>'"'+String(v??"").replaceAll('"','""')+'"').join(",")).join("\n")],{type:"text/csv;charset=utf-8;"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="confirmaciones-boda.csv";a.click();URL.revokeObjectURL(a.href)}
   if(!supabase)return <main className="admin"><SetupNotice/><a href="/">Volver a invitación</a></main>;
   if(!session)return <main className="admin"><div className="admin-box"><Lock/><h1>Administración</h1><p>Acceso exclusivo para los novios.</p><form onSubmit={login}><label>Correo</label><input type="email" value={email} onChange={e=>setEmail(e.target.value)} required/><label>Contraseña</label><input type="password" value={password} onChange={e=>setPassword(e.target.value)} required/><button className="primary wide">Ingresar</button>{error&&<p className="error">{error}</p>}</form></div></main>;
   return <main className="admin"><header className="admin-head"><div><span className="eyebrow">PANEL PRIVADO</span><h1>Invitados</h1></div><button onClick={()=>supabase.auth.signOut()} className="ghost"><LogOut/> Salir</button></header>
     <div className="stats"><div><span>Invitaciones</span><b>{fmt(guests.length)}</b></div><div><span>Personas confirmadas</span><b>{fmt(people)}</b></div><div><span>Invitaciones sí</span><b>{fmt(yes.length)}</b></div><div><span>No asistirán</span><b>{fmt(no.length)}</b></div><div><span>Pendientes</span><b>{fmt(pending.length)}</b></div><div><span>Acompañantes</span><b>{fmt(companions)}</b></div></div>
     <div className="admin-box"><h2>Agregar invitado</h2><form className="add-form" onSubmit={addGuest}><input placeholder="Nombre del invitado o familia" value={newName} onChange={e=>setNewName(e.target.value)} required/><input type="number" min="1" max="20" value={max} onChange={e=>setMax(e.target.value)} aria-label="Cupo máximo"/><button className="primary"><Plus/> Agregar</button></form><p className="small">El cupo incluye al invitado principal.</p></div>
+    <div className="admin-box"><h2>Carga masiva (CSV)</h2><p className="small">Sube un archivo CSV con dos columnas: <b>nombre del invitado o familia</b> y <b>número de personas</b> (opcional, por defecto 1). Se genera el enlace de invitación de cada registro automáticamente.</p>
+      <label className="primary csv-upload" style={{cursor:"pointer",marginTop:14,display:"inline-flex"}}>{csvBusy?"Importando…":"Seleccionar archivo CSV"}<Upload size={15}/><input type="file" accept=".csv,text/csv" onChange={importCsv} disabled={csvBusy} style={{display:"none"}}/></label>
+      {csvMsg&&<p className="feedback" role="status">{csvMsg}</p>}</div>
     <div className="admin-box"><div className="list-head"><h2>Lista de invitados</h2><button className="ghost" onClick={load}><RefreshCw/> Actualizar</button><button className="ghost" onClick={csv}><Download/> CSV</button></div><div className="search"><Search/><input placeholder="Buscar invitado…" value={query} onChange={e=>setQuery(e.target.value)}/></div>
     {busy?<p>Cargando…</p>:<div className="guest-list">{filtered.map(g=><div className="guest-row" key={g.id}><div><b>{g.name}</b><small>{g.rsvp_status==="yes"?"Confirmó":g.rsvp_status==="no"?"No asistirá":"Pendiente"} · Cupo {g.max_people} · Asistentes {g.attendee_count||0}</small><small className="url">{siteUrl}/invitacion/{g.token}</small><button className="text-btn" onClick={()=>navigator.clipboard.writeText(`${siteUrl}/invitacion/${g.token}`)}><Copy size={13}/> Copiar enlace</button></div><button className="delete" onClick={()=>remove(g.id)}>Eliminar</button></div>)}</div>}</div>
     {error&&<p className="error">{error}</p>}
