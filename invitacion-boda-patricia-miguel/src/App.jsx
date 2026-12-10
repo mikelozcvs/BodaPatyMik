@@ -144,7 +144,7 @@ function VideoMoment({src,i}) {
     <Sunflower size={40} className="moment-sf"/>
     <span className="moment-eyebrow">EN VIDEO</span>
     <p className="moment-text">Pequeños momentos de nuestro día</p>
-    <figure className="video-frame"><video src={src} controls playsInline preload="metadata"/></figure>
+    <figure className="video-frame"><video ref={v=>{if(v)v.muted=true}} src={src} autoPlay muted loop playsInline preload="metadata"/></figure>
   </div>;
 }
 function PublicInvite() {
