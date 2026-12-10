@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Forum&family=Pinyon+Script&display=swap');
+@font-face{font-family:'Simplifica';font-style:normal;font-weight:400;src:url('/fonts/Simplifica.woff') format('woff')}
 :root{color:#4a2c17;background:#f6efd9}
 .page{background:#fffaea}
 .hero{background:radial-gradient(ellipse at top,#fffbea 0,#fbf1d3 75%)}
@@ -36,23 +36,23 @@
 footer{background:#fbefc9;color:#8a5414}
 @media(max-width:640px){.hero{padding-top:78px}.hero>.sunflower-corner{width:125px;height:125px}.sunflower-corner.tr{top:-32px;right:-32px}.sunflower-corner.bl{bottom:-32px;left:-32px}.hero:before{inset:10px}}
 .sunflower,.sunflower-corner{filter:drop-shadow(0 3px 5px rgba(90,55,5,.28))}
-:root{font-family:'Forum',serif}
-.hero h1,.section-heading h2,.rsvp h2,.script,footer p,.admin h1,.admin-box h2{font-family:'Pinyon Script',cursive;font-weight:400;font-style:normal;letter-spacing:0}
-.hero h1{font-size:clamp(52px,10vw,96px);line-height:1.05;margin:10px 0 18px}
-.hero h1 span{font-style:normal;font-size:.8em}
-.script{font-size:34px;margin:6px 0}
-.section-heading h2,.rsvp h2{font-size:clamp(40px,7vw,54px);line-height:1.15}
-.event h3,.timeline h3,.dress h3,.countdown strong{font-family:'Forum',serif;font-weight:400}
-.event h3,.timeline h3,.dress h3{font-size:24px;letter-spacing:.5px}
-.countdown strong{font-size:30px}
-footer p{font-size:32px}
-.admin h1{font-size:44px}
-.date{font-family:'Forum',serif;font-size:24px;letter-spacing:.5px}
-.topline,.eyebrow,.section-heading span,.countdown span{font-family:'Forum',serif}
-.primary{font:400 16px 'Forum',serif;letter-spacing:.8px}
-.intro,.event p,.rsvp>p{font-size:16px}
+:root{font-family:'Simplifica',sans-serif}
+.hero h1,.section-heading h2,.rsvp h2,.script,footer p,.admin h1,.admin-box h2,.event h3,.timeline h3,.dress h3,.countdown strong,.date{font-family:'Simplifica',sans-serif;font-weight:400;font-style:normal}
+.hero h1,.section-heading h2,.rsvp h2,.event h3,.timeline h3,.dress h3,.admin h1{text-transform:uppercase;letter-spacing:2px}
+.hero h1{font-size:clamp(60px,14vw,116px);line-height:.95;margin:10px 0 18px}
+.hero h1 span{font-style:normal;font-size:.7em}
+.script{font-size:30px;letter-spacing:3px;margin:6px 0}
+.section-heading h2,.rsvp h2{font-size:clamp(38px,7vw,54px);line-height:1.05}
+.event h3,.timeline h3,.dress h3{font-size:28px}
+.countdown strong{font-size:36px;letter-spacing:1px}
+footer p{font-size:36px;letter-spacing:1.5px}
+.admin h1{font-size:46px}
+.date{font-size:28px;letter-spacing:2px}
+.topline,.eyebrow,.section-heading span,.countdown span,.moment-eyebrow{font-family:'Simplifica',sans-serif;font-weight:700}
+.primary{font:700 14px 'Simplifica',sans-serif;letter-spacing:.5px}
+.intro,.event p,.rsvp>p{font-size:15px;line-height:1.7}
 .music,.ghost,button{font-family:inherit}
-@media(max-width:640px){.countdown strong{font-size:24px}}
+@media(max-width:640px){.countdown strong{font-size:30px}}
 .details,.moment,.rsvp{position:relative;overflow:hidden}
 .details>*,.moment>*,.rsvp>*{position:relative;z-index:1}
 .page .blur-decor,.hero>.blur-decor{position:absolute;z-index:0;height:auto;pointer-events:none;filter:blur(3px);opacity:.2}
@@ -70,7 +70,7 @@ footer p{font-size:32px}
 .moment.round .photo-frame img{border-radius:50%;object-position:50% 75%}
 .moment-sf{display:block;margin:-24px auto 0}
 .moment-eyebrow{display:block;margin-top:12px;font-size:11px;letter-spacing:4px;color:#c48812}
-.moment-text{font-family:'Pinyon Script',cursive;font-size:clamp(32px,6vw,42px);line-height:1.2;color:#4a2a14;max-width:520px;margin:6px auto 0}
+.moment-text{font-family:'Simplifica',sans-serif;font-size:clamp(30px,6vw,40px);letter-spacing:1px;line-height:1.1;color:#4a2a14;max-width:520px;margin:6px auto 0}
 .collage{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;max-width:640px;margin:30px auto 0}
 .collage img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;border:2px solid #f1d68a}
 .topline,.eyebrow,.section-heading span,.moment-eyebrow{color:#7a4a08;font-size:12px;letter-spacing:3px}
@@ -91,5 +91,5 @@ footer,footer small{color:#6b3d0c}
 footer p{color:#4a2a14}
 .music,.ghost{color:#5e4a1f;border-color:#b89a52}
 .page .blur-decor,.hero>.blur-decor{opacity:.14}
-@media(max-width:640px){.hero .topline{font-size:10.5px;letter-spacing:1.2px}}
+@media(max-width:640px){.hero .topline{font-size:10px;letter-spacing:.3px}}
 @media(max-width:640px){.bd-hero-rings{top:150px;left:-10px;width:95px}.bd-hero-couple{bottom:150px;right:-10px;width:100px}.bd-details-sf{width:150px;left:-50px}.bd-details-rings{width:130px}.bd-moment-couple{width:90px;right:-8px}.bd-rsvp-sf{width:120px}}

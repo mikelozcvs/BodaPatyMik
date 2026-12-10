@@ -4,8 +4,8 @@ import musicSrc from "./assets/musica/Innerbloom.mp3";
 import { Sun, MapPin, CalendarDays, Clock, Music2, VolumeX, Volume2, Heart, Lock, Users, CheckCircle2, XCircle, Download, Plus, Search, Copy, LogOut, RefreshCw } from "lucide-react";
 
 const WEDDING = {
-  bride: "Patricia Dajui Donghu",
-  groom: "Miguel Angel Lozano Acosta",
+  bride: "Paty Dajui Donghu",
+  groom: "Miguel Lozano Acosta",
   date: "2027-03-20",
   massTime: "13:30",
   church: "Iglesia de San Nicolás, Ixmiquilpan, Hidalgo, México",
@@ -131,11 +131,11 @@ function PhotoMoment({i}) {
   const m=MOMENTS[i], extra=i===MOMENTS.length-1?PHOTOS.slice(MOMENTS.length):[];
   return <div className={"moment "+m.shape}>
     {i===MOMENTS.length-1&&<Couple className="bd-moment-couple"/>}
-    <figure className="photo-frame"><img src={src} alt={`Patricia y Miguel, foto ${i+1}`} loading="lazy"/></figure>
+    <figure className="photo-frame"><img src={src} alt={`Paty y Miguel, foto ${i+1}`} loading="lazy"/></figure>
     <Sunflower size={40} className="moment-sf"/>
     <span className="moment-eyebrow">{m.eyebrow}</span>
     <p className="moment-text">{m.text}</p>
-    {extra.length>0&&<div className="collage">{extra.map((s,k)=><img key={s} src={s} alt={`Patricia y Miguel, foto ${MOMENTS.length+k+1}`} loading="lazy"/>)}</div>}
+    {extra.length>0&&<div className="collage">{extra.map((s,k)=><img key={s} src={s} alt={`Paty y Miguel, foto ${MOMENTS.length+k+1}`} loading="lazy"/>)}</div>}
   </div>;
 }
 function PublicInvite() {
@@ -160,7 +160,7 @@ function PublicInvite() {
       <Rings className="bd-hero-rings"/><Couple className="bd-hero-couple"/>
       <div className="topline"><Sun size={19}/> CON LA BENDICIÓN DE DIOS Y NUESTRAS FAMILIAS</div>
       <div className="floral"><Sunflower size={56}/></div><p className="script">¡Nos casamos!</p>
-      <h1>Patricia <span>&</span><br/>Miguel Angel</h1>
+      <h1>Paty <span>&</span><br/>Miguel</h1>
       <div className="goldline"></div><p className="date">{dateLabel}</p>
       <p className="intro">Hay momentos que se vuelven inolvidables cuando se comparten con las personas que queremos. Nos encantaría que nos acompañaras.</p>
       <Countdown/>

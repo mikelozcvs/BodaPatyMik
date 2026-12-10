@@ -1,9 +1,9 @@
-# Invitación digital — Patricia & Miguel Angel
+# Invitación digital — Paty & Miguel
 
 Proyecto React + Vite + Supabase. Incluye invitación pública, enlace individual por invitado, formulario RSVP, panel privado y exportación CSV.
 
 ## Datos precargados
-- Novios: Patricia Dajui Donghu y Miguel Angel Lozano Acosta
+- Novios: Paty Dajui Donghu y Miguel Lozano Acosta
 - Fecha: 20 de marzo de 2027
 - Misa: 13:30
 - Iglesia: San Nicolás, Ixmiquilpan, Hidalgo, México
