@@ -120,6 +120,7 @@ function Couple({className=""}){
   </svg>;
 }
 const PHOTOS = Object.entries(import.meta.glob("./assets/galeria/*.{jpg,jpeg,png,webp,JPG,JPEG,PNG,WEBP}", { eager:true, import:"default" })).sort(([a],[b])=>a.localeCompare(b)).map(([,src])=>src);
+const VIDEOS = Object.entries(import.meta.glob("./assets/galeria/*.{mp4,webm,mov,MOV,MP4,WEBM}", { eager:true, import:"default" })).sort(([a],[b])=>a.localeCompare(b)).map(([,src])=>src);
 const MOMENTS = [
   { eyebrow:"NUESTRA HISTORIA", text:"Dos caminos que Dios unió en uno solo", shape:"arch" },
   { eyebrow:"1 CORINTIOS 13:4", text:"El amor es paciente, es bondadoso", shape:"round" },
@@ -136,6 +137,14 @@ function PhotoMoment({i}) {
     <span className="moment-eyebrow">{m.eyebrow}</span>
     <p className="moment-text">{m.text}</p>
     {extra.length>0&&<div className="collage">{extra.map((s,k)=><img key={s} src={s} alt={`Paty y Miguel, foto ${MOMENTS.length+k+1}`} loading="lazy"/>)}</div>}
+  </div>;
+}
+function VideoMoment({src,i}) {
+  return <div className="moment">
+    <Sunflower size={40} className="moment-sf"/>
+    <span className="moment-eyebrow">EN VIDEO</span>
+    <p className="moment-text">Pequeños momentos de nuestro día</p>
+    <figure className="video-frame"><video src={src} controls playsInline preload="metadata"/></figure>
   </div>;
 }
 function PublicInvite() {
@@ -180,6 +189,7 @@ function PublicInvite() {
       <div className="dress"><h3>Código de vestimenta</h3><p>{WEDDING.dressCode}</p><small>Los detalles adicionales se actualizarán aquí.</small></div>
     </section>
     <PhotoMoment i={2}/>
+    {VIDEOS.map((v,i)=><VideoMoment key={v} src={v} i={i}/>)}
     {isInvite&&<Invite token={token}/>}
     {!isInvite&&<section className="rsvp card"><Sunflower size={170} className="blur-decor bd-rsvp-sf"/><div className="eyebrow">CONFIRMACIÓN</div><h2>Confirma tu asistencia</h2><p>Para confirmar, abre el enlace personal que recibiste por WhatsApp.</p><div style={{display:"flex",gap:12,justifyContent:"center",flexWrap:"wrap"}}><a className="primary" href={waUrl(WEDDING.groomWhatsApp)} target="_blank" rel="noreferrer">Escribir a Miguel</a><a className="primary" href={waUrl(WEDDING.brideWhatsApp)} target="_blank" rel="noreferrer">Escribir a Paty</a></div></section>}
     <footer><Sunflower size={44}/><p>Con cariño, Paty & Mike</p><small>20 de marzo de 2027 · San Nicolás Ixmiquilpan, Hidalgo</small></footer>
