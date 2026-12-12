@@ -142,6 +142,11 @@ footer p{color:#4a2a14}
 .dress p{color:var(--olive-deep);font-size:22px;letter-spacing:4px;font-weight:700;margin:0 0 12px}
 .dress-instructions{color:var(--muted);font-size:15px;line-height:1.7;letter-spacing:0;margin:0 0 16px}
 .dress-thanks{color:var(--gold-deep);font-size:14px;letter-spacing:1px;font-style:italic;margin:0}
+.thank-you-message{text-align:center;padding:24px 20px 28px;background:linear-gradient(160deg,#fbf4e0,#f2e7cc);border-radius:16px;margin:24px 0}
+.thank-you-main{color:var(--gold-deep);font-size:26px;letter-spacing:2px;font-weight:700;margin:0 0 20px}
+.thank-you-text{color:var(--muted);font-size:15px;line-height:1.8;margin:0 0 16px}
+.thank-you-signature{color:var(--ink);font-size:16px;line-height:1.6;margin:16px 0 0;letter-spacing:1px}
+.thank-you-signature strong{color:var(--gold-deep);font-size:18px}
 .moment{padding:84px 24px 72px}
 .details .moment{padding:56px 0 8px}
 .photo-frame{border:2px solid var(--gold-soft);border-radius:999px 999px 18px 18px;box-shadow:0 18px 40px rgba(120,95,50,.16);transition:box-shadow .4s ease}
