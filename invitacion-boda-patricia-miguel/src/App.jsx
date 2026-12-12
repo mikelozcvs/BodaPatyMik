@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { supabase, siteUrl } from "./supabase";
 import musicSrc from "./assets/musica/Innerbloom.mp3";
+//import musicSrc from "./assets/musica/Disfruto.mp3";
 import sobreImg from "/sobre-template.webp";
 import { Sun, MapPin, CalendarDays, Clock, Music2, VolumeX, Volume2, Heart, Lock, Users, CheckCircle2, XCircle, Download, Plus, Search, Copy, LogOut, RefreshCw, Upload, CalendarPlus, Church, Utensils, Sparkles } from "lucide-react";
 
@@ -60,12 +61,11 @@ function Invite({token}) {
   if(status==="loading")return <p className="center">Cargando tu invitación…</p>;
   if(status==="setup")return <SetupNotice/>;
   if(status==="invalid")return <div className="notice"><h2>Invitación no encontrada</h2><p>Verifica que el enlace sea correcto o comunícate con los novios.</p></div>;
-  if(confirmed)return <section className="rsvp card" id="confirmar"><Sunflower size={170} className="blur-decor bd-rsvp-sf"/><div className="eyebrow">INVITACIÓN PERSONAL</div><h2>¡Hola, {guest.name}!</h2><p>Nos encantaría compartir contigo este día tan especial. Estás cordialmente invitado(a) a nuestra boda.</p><p className="small">Tu invitación contempla hasta <b>{guest.max_people}</b> {guest.max_people===1?"persona":"personas"}.</p>
+  if(confirmed)return <section className="rsvp card" id="confirmar"><Sunflower size={170} className="blur-decor bd-rsvp-sf"/><div className="eyebrow">INVITACIÓN PERSONAL</div><h2>¡Hola, {guest.name}!</h2><p>Nos encantaría compartir contigo este día tan especial. Estás cordialmente invitado(a) a nuestra boda.</p>
     <div className="thank-you-message">
       <p className="thank-you-main">¡Muchas gracias por confirmar! ❤️</p>
       <p className="thank-you-text">Nos llena de alegría saber que nos acompañarán en uno de los días más especiales de nuestras vidas.</p>
       <p className="thank-you-text">Será un gusto compartir este momento tan importante con ustedes. ¡Ya queremos que llegue el gran día para celebrar juntos!</p>
-      <p className="thank-you-signature">Con cariño,<br/><strong>Paty y Mike</strong> 🌻</p>
     </div>
   </section>;
   return <section className="rsvp card" id="confirmar"><Sunflower size={170} className="blur-decor bd-rsvp-sf"/><div className="eyebrow">INVITACIÓN PERSONAL</div><h2>¡Hola, {guest.name}!</h2><p>Nos encantaría compartir contigo este día tan especial. Estás cordialmente invitado(a) a nuestra boda.</p><p className="small">Tu invitación contempla hasta <b>{guest.max_people}</b> {guest.max_people===1?"persona":"personas"}.</p>
