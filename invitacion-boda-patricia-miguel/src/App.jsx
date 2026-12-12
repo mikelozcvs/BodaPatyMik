@@ -1,7 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { supabase, siteUrl } from "./supabase";
 import musicSrc from "./assets/musica/Innerbloom.mp3";
-import { Sun, MapPin, CalendarDays, Clock, Music2, VolumeX, Volume2, Heart, Lock, Users, CheckCircle2, XCircle, Download, Plus, Search, Copy, LogOut, RefreshCw, Upload } from "lucide-react";
+import sobreImg from "/sobre-template.webp";
+import { Sun, MapPin, CalendarDays, Clock, Music2, VolumeX, Volume2, Heart, Lock, Users, CheckCircle2, XCircle, Download, Plus, Search, Copy, LogOut, RefreshCw, Upload, CalendarPlus, Church, Utensils, Sparkles } from "lucide-react";
 
 const WEDDING = {
   bride: "Paty Dajui Donghu",
@@ -16,11 +17,11 @@ const WEDDING = {
   groomWhatsApp: "524422633405",
   brideWhatsApp: "524428245625",
   itinerary: [
-    { time: "13:30", title: "Ceremonia religiosa", place: "Iglesia de San Nicolás" },
-    { time: "15:30", title: "Recepción de invitados", place: "Rancho La Purísima" },
-    { time: "16:00", title: "Música en vivo y Comida", place: "Rancho La Purísima" },
-    { time: "19:00", title: "Vals de los novios", place: "Rancho La Purísima" },
-    { time: "20:00", title: "Fiesta hasta el amanecer", place: "Rancho La Purísima" }
+    { time: "13:30", title: "Ceremonia religiosa", place: "Iglesia de San Nicolás", icon: <Church size={16}/> },
+    { time: "15:30", title: "Recepción de invitados", place: "Rancho La Purísima", icon: <Users size={16}/> },
+    { time: "16:00", title: "Música en vivo y Comida", place: "Rancho La Purísima", icon: <Utensils size={16}/> },
+    { time: "19:00", title: "Vals de los novios", place: "Rancho La Purísima", icon: <Music2 size={16}/> },
+    { time: "20:00", title: "Fiesta hasta el amanecer", place: "Rancho La Purísima", icon: <Sparkles size={16}/> }
   ]
 };
 const dateLabel = new Date(WEDDING.date + "T12:00:00").toLocaleDateString("es-MX", { weekday:"long", day:"numeric", month:"long", year:"numeric" });
@@ -147,13 +148,38 @@ function VideoMoment({src,i}) {
     <figure className="video-frame"><video ref={v=>{if(v)v.muted=true}} src={src} autoPlay muted loop playsInline preload="metadata"/></figure>
   </div>;
 }
+function EnvelopeSplash({onOpen}){
+  const [opening,setOpening]=useState(false);
+  function open(){if(opening)return;setOpening(true);setTimeout(onOpen,250);}
+  return <div className={`envelope-splash ${opening?"opening":""}`}>
+    <main className="scene" aria-label="Sobre de invitación">
+      <img src={sobreImg} alt="Sobre amarillo con encaje y sello de girasol sobre tela clara" className="envelope-photo"/>
+      <p className="initials" aria-label="P y M">P y M</p>
+      <button className="seal-button" type="button" aria-label="Abrir el sobre" onClick={open}/>
+      <p className="envelope-text">Toca el sello para abrir</p>
+    </main>
+  </div>;
+}
 function PublicInvite() {
+  const [splashShown,setSplashShown]=useState(true);
   const [music,setMusic]=useState(false);
   const audioRef=useRef(null);
   function toggleMusic(){
     const a=audioRef.current;if(!a)return;
     if(music){a.pause();setMusic(false)}
     else a.play().then(()=>setMusic(true)).catch(()=>setMusic(false));
+  }
+  function addToCalendar(){
+    const esc=t=>t.replace(/([,;\\])/g,"\\$1");
+    const ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Paty y Miguel//Boda//ES","CALSCALE:GREGORIAN","METHOD:PUBLISH",
+      "BEGIN:VEVENT","UID:boda-paty-miguel-misa","DTSTAMP:20261211T000000Z","DTSTART:20270320T133000","DTEND:20270320T150000",
+      "SUMMARY:"+esc("Boda de Paty & Miguel - Ceremonia religiosa"),"LOCATION:"+esc(WEDDING.church),"END:VEVENT",
+      "BEGIN:VEVENT","UID:boda-paty-miguel-recepcion","DTSTAMP:20261211T000000Z","DTSTART:20270320T153000","DTEND:20270320T230000",
+      "SUMMARY:"+esc("Boda de Paty & Miguel - Recepción"),"LOCATION:"+esc(WEDDING.reception),"END:VEVENT",
+      "END:VCALENDAR"].join("\r\n");
+    const a=document.createElement("a");
+    a.href=URL.createObjectURL(new Blob([ics],{type:"text/calendar;charset=utf-8"}));
+    a.download="boda-paty-miguel.ics";a.click();URL.revokeObjectURL(a.href);
   }
   useEffect(()=>{
     const a=audioRef.current;if(!a||!music)return;
@@ -164,7 +190,8 @@ function PublicInvite() {
   const token=window.location.pathname.split("/").filter(Boolean).at(-1);
   const isInvite=window.location.pathname.startsWith("/invitacion/");
   return <main className="page">
-    <header className="hero">
+    {splashShown&&<EnvelopeSplash onOpen={()=>setSplashShown(false)}/>}
+    <header className={`hero ${splashShown?"hidden":""}`}>
       <SunflowerCorner className="tr"/><SunflowerCorner className="bl"/>
       <Rings className="bd-hero-rings"/><Couple className="bd-hero-couple"/>
       <div className="topline"><Sun size={19}/> CON LA BENDICIÓN DE DIOS Y NUESTRAS FAMILIAS</div>
@@ -174,7 +201,10 @@ function PublicInvite() {
       <p className="intro">Hay momentos que se vuelven inolvidables cuando se comparten con las personas que queremos. Nos encantaría que nos acompañaras.</p>
       <Countdown/>
       <audio ref={audioRef} src={musicSrc} loop preload="auto"/>
-      <button className="music" onClick={toggleMusic}>{music?<Volume2 size={16}/>:<VolumeX size={16}/>} Música {music?"activada":"desactivada"}</button>
+      <div className="hero-actions">
+        <button className="music" onClick={addToCalendar}><CalendarPlus size={16}/> Agregar al calendario</button>
+        <button className="music" onClick={toggleMusic}>{music?<Volume2 size={16}/>:<VolumeX size={16}/>} Música {music?"activada":"desactivada"}</button>
+      </div>
     </header>
     <PhotoMoment i={0}/>
     <section className="details">
@@ -185,8 +215,8 @@ function PublicInvite() {
         <article className="event"><Heart/><h3>Recepción</h3><p>{dateLabel}</p><b>03:30 p.m</b><p>{WEDDING.reception}</p><a href={mapUrl(WEDDING.reception+", Hidalgo, México")} target="_blank" rel="noreferrer">Ver ubicación <MapPin size={14}/></a></article>
       </div>
       <PhotoMoment i={1}/>
-      <div className="timeline"><h3>Itinerario</h3>{WEDDING.itinerary.map((x,i)=><div className="timeline-row" key={i}><b>{x.time}</b><span>{x.title}<small>{x.place}</small></span></div>)}</div>
-      <div className="dress"><h3>Código de vestimenta</h3><p>{WEDDING.dressCode}</p><small>Los detalles adicionales se actualizarán aquí.</small></div>
+      <div className="timeline"><h3>Itinerario</h3>{WEDDING.itinerary.map((x,i)=><div className="timeline-row" key={i}><b>{x.time}</b><span>{x.icon} {x.title}</span></div>)}</div>
+      <div className="dress"><h3>Código de vestimenta</h3><p>¡Elige tu mejor atuendo y disfruta de nuestra celebración!</p><small className="dress-instructions">La vestimenta es libre. Únicamente les pedimos evitar el color blanco en vestidos y el azul rey en trajes.</small><p className="dress-thanks">¡Gracias por ayudarnos a hacer de este día algo especial!</p></div>
     </section>
     <PhotoMoment i={2}/>
     {VIDEOS.map((v,i)=><VideoMoment key={v} src={v} i={i}/>)}
