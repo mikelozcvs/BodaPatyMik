@@ -41,38 +41,65 @@ function Countdown() {
   return <div className="countdown">{[[days,"días"],[hours,"horas"],[mins,"minutos"],[secs,"segundos"]].map(([n,l])=><div key={l}><strong>{n}</strong><span>{l}</span></div>)}</div>;
 }
 function Invite({token}) {
-  const [guest,setGuest]=useState(null), [status,setStatus]=useState("loading"), [attending,setAttending]=useState("yes"), [notes,setNotes]=useState(""), [saving,setSaving]=useState(false), [message,setMessage]=useState(""), [confirmed,setConfirmed]=useState(false);
+  // CAMBIAR ESTA FECHA PARA PRUEBAS LOCALES: usa new Date() para fecha actual o una fecha específica
+  // Para producción: mantener new Date()
+  // Para simular fecha pasada el límite (1 mar 2027): usar fecha posterior como "2027-03-02T12:00:00"
+  //const testCurrentDate = new Date("2027-03-01T12:00:00"); // ← Cambiar a new Date("2027-03-02T12:00:00") para probar bloqueo
+  const testCurrentDate = new Date(); // ← Cambiar a new Date("2027-03-02T12:00:00") para probar bloqueo
+  const deadline = new Date(WEDDING.rsvpDeadline+"T23:59:59");
+  const isDeadlinePassed = testCurrentDate > deadline;
+  const [guest,setGuest]=useState(null), [status,setStatus]=useState("loading"), [attending,setAttending]=useState("yes"), [notes,setNotes]=useState(""), [saving,setSaving]=useState(false), [message,setMessage]=useState(""), [hasResponded,setHasResponded]=useState(false);
   useEffect(()=>{let live=true;(async()=>{
     if(!supabase){setStatus("setup");return}
     const {data,error}=await supabase.functions.invoke("rsvp",{body:{action:"get",token}});
     if(!live)return;
     if(error||!data?.guest){setStatus("invalid");return}
     setGuest(data.guest);setStatus("ready");
-    if(data.guest.rsvp_status==="yes"){setAttending("yes");setConfirmed(true);setNotes(data.guest.notes||"")}
-    if(data.guest.rsvp_status==="no")setAttending("no");
+    if(data.guest.rsvp_status==="yes"){setAttending("yes");setHasResponded(true);setNotes(data.guest.notes||"")}
+    if(data.guest.rsvp_status==="no"){setAttending("no");setHasResponded(true);setNotes(data.guest.notes||"")}
   })();return()=>{live=false}},[token]);
   async function submit(e){e.preventDefault();setSaving(true);setMessage("");
+    if(isDeadlinePassed){
+      setSaving(false);setMessage("El periodo para confirmar ha terminado. Si necesitas hacer un cambio, comunícate con los novios.");return;
+    }
     const attendeeCount = attending === "yes" ? guest.max_people : 0;
     const {data,error}=await supabase.functions.invoke("rsvp",{body:{action:"submit",token,status:attending,attendee_count:attendeeCount,companion_names:[],notes}});
     setSaving(false);if(error||!data?.ok){setMessage(data?.error||"No se pudo guardar. Intenta nuevamente.");return}
-    if(attending==="yes"){setConfirmed(true);localStorage.setItem(`rsvp-${token}`,"confirmed");}
-    setMessage("¡Muchas gracias por confirmar! ❤️");setGuest({...guest,rsvp_status:attending,attendee_count:attendeeCount});
+    setHasResponded(true);setGuest({...guest,rsvp_status:attending,attendee_count:attendeeCount});
+  }
+  function changeResponse(){
+    if(isDeadlinePassed){
+      setMessage("El periodo para cambiar tu respuesta ha terminado. Si necesitas hacer un cambio, comunícate con los novios.");
+      return;
+    }
+    setHasResponded(false);setMessage("");
   }
   if(status==="loading")return <p className="center">Cargando tu invitación…</p>;
   if(status==="setup")return <SetupNotice/>;
   if(status==="invalid")return <div className="notice"><h2>Invitación no encontrada</h2><p>Verifica que el enlace sea correcto o comunícate con los novios.</p></div>;
-  if(confirmed)return <section className="rsvp card" id="confirmar"><Sunflower size={170} className="blur-decor bd-rsvp-sf"/><div className="eyebrow">INVITACIÓN PERSONAL</div><h2>¡Hola, {guest.name}!</h2><p>Nos encantaría compartir contigo este día tan especial. Estás cordialmente invitado(a) a nuestra boda.</p>
+  if(hasResponded)return <section className="rsvp card" id="confirmar"><Sunflower size={170} className="blur-decor bd-rsvp-sf"/><div className="eyebrow">INVITACIÓN PERSONAL</div><h2>¡Hola, {guest.name}!</h2><p>Nos encantaría compartir contigo este día tan especial. Estás cordialmente invitado(a) a nuestra boda.</p>
     <div className="thank-you-message">
-      <p className="thank-you-main">¡Muchas gracias por confirmar! ❤️</p>
-      <p className="thank-you-text">Nos llena de alegría saber que nos acompañarán en uno de los días más especiales de nuestras vidas.</p>
-      <p className="thank-you-text">Será un gusto compartir este momento tan importante con ustedes. ¡Ya queremos que llegue el gran día para celebrar juntos!</p>
+      {attending==="yes"?(
+        <>
+          <p className="thank-you-main">¡Muchas gracias por confirmar! ❤️</p>
+          <p className="thank-you-text">Nos llena de alegría saber que nos acompañarán en uno de los días más especiales de nuestras vidas.</p>
+          <p className="thank-you-text">Será un gusto compartir este momento tan importante con ustedes. ¡Ya queremos que llegue el gran día para celebrar juntos!</p>
+        </>
+      ):(
+        <>
+          <p className="thank-you-main">Gracias por tu respuesta</p>
+          <p className="thank-you-text">Apreciamos mucho que nos hayas informado tu respuesta. Entendemos que no siempre es posible estar presentes en todos los momentos.</p>
+          <p className="thank-you-text">Te enviaremos nuestros mejores deseos y estaremos presentes en tu corazón.</p>
+        </>
+      )}
     </div>
+    {!isDeadlinePassed && <button className="ghost wide" onClick={changeResponse} style={{marginTop:"1rem",display:"block",marginLeft:"auto",marginRight:"auto"}}>Cambiar respuesta</button>}
   </section>;
   return <section className="rsvp card" id="confirmar"><Sunflower size={170} className="blur-decor bd-rsvp-sf"/><div className="eyebrow">INVITACIÓN PERSONAL</div><h2>¡Hola, {guest.name}!</h2><p>Nos encantaría compartir contigo este día tan especial. Estás cordialmente invitado(a) a nuestra boda.</p><p className="small">Tu invitación contempla hasta <b>{guest.max_people}</b> {guest.max_people===1?"persona":"personas"}.</p>
     <form onSubmit={submit}>
-      <label>¿Nos acompañarás?</label><div className="choice"><button type="button" className={attending==="yes"?"selected":""} onClick={()=>setAttending("yes")}><CheckCircle2/> Sí, asistiré</button><button type="button" className={attending==="no"?"selected":""} onClick={()=>setAttending("no")}><XCircle/> No podré asistir</button></div>
-      <label htmlFor="notes">Mensaje para los novios (opcional)</label><textarea id="notes" value={notes} onChange={e=>setNotes(e.target.value)} rows="3" placeholder="Escribe un mensaje…"/>
-      <button className="primary wide" disabled={saving}>{saving?"Guardando…":"Enviar confirmación"}</button>
+      <label style={{textTransform:"none"}}>¿Nos acompañarás?</label><div className="choice"><button type="button" className={attending==="yes"?"selected":""} onClick={()=>setAttending("yes")}><CheckCircle2/> Sí, asistiré</button><button type="button" className={attending==="no"?"selected":""} onClick={()=>setAttending("no")}><XCircle/> No podré asistir</button></div>
+      <label htmlFor="notes" style={{textTransform:"none"}}>Mensaje para los novios (opcional)</label><textarea id="notes" value={notes} onChange={e=>setNotes(e.target.value)} rows="3" placeholder="Escribe un mensaje…"/>
+      <button className="primary wide" disabled={saving}>{saving?"Guardando…":"Enviar respuesta"}</button>
       {message&&<p className="feedback" role="status">{message}</p>}
     </form><p className="small center">Fecha límite para confirmar: {new Date(WEDDING.rsvpDeadline+"T12:00:00").toLocaleDateString("es-MX",{day:"numeric",month:"long",year:"numeric"})}</p>
   </section>;
